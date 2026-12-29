@@ -1,14 +1,28 @@
 # react-native-capture-swap
 
-Show one UI to the user and a different UI in screenshots and screen recordings.
+Show your logo in screenshots, like X (Twitter) and Threads.
 
-## Platform behaviour
+Take a screenshot of a post on X or Threads, and the ⋯ menu button is replaced by the app's logo. This library does the same for React Native and Expo apps: **you choose what people see on screen, and what appears instead in screenshots and screen recordings.**
 
-| Platform | What captures show in place of `visible` | Mechanism |
-| --- | --- | --- |
-| iOS | `replacement` | UIKit's secure text entry canvas (undocumented, see caveats) |
-| Android 11+ (API 30) | `replacement`, within a [brightness limit](#designing-for-android) | A secure `SurfaceView` blended with a translucent cover (public APIs) |
-| Android 10 and below | Nothing is excluded | Optional whole-window `FLAG_SECURE` via `setWindowProtectionEnabled` |
+| On screen | In a screenshot or recording |
+| --- | --- |
+| ⋯ menu button | Your logo |
+| Follow button | Your app's name |
+| Share icon | Your @handle |
+
+```tsx
+<CaptureSwap
+  style={{ width: 32, height: 32 }}
+  visible={<OptionsButton onPress={openMenu} />}
+  replacement={<Logo />}
+/>
+```
+
+The button keeps working as normal. The swap is already in place before the screenshot is taken, so nothing flickers and there is no screenshot listener.
+
+- Works on iOS and Android
+- Covers screenshots and screen recordings
+- Supports Expo development builds and bare React Native
 
 ## Installation
 
@@ -21,16 +35,27 @@ Requires React Native 0.82 or later (New Architecture). With Expo, use a develop
 ## Usage
 
 ```tsx
+import { Pressable, Text, View } from 'react-native';
 import { CaptureSwap } from 'react-native-capture-swap';
 
-<CaptureSwap
-  style={{ width: 32, height: 32 }}
-  visible={<OptionsButton onPress={openMenu} />}
-  replacement={<Logo />}
-/>;
+export function PostMenu({ onPress }: { onPress: () => void }) {
+  return (
+    <CaptureSwap
+      style={{ width: 32, height: 32 }}
+      visible={
+        <Pressable onPress={onPress} style={{ flex: 1, backgroundColor: 'white' }}>
+          <Text style={{ textAlign: 'center', lineHeight: 32 }}>⋯</Text>
+        </Pressable>
+      }
+      replacement={
+        <View style={{ flex: 1, borderRadius: 16, backgroundColor: 'black' }} />
+      }
+    />
+  );
+}
 ```
 
-The user sees and can tap `visible`. Screenshots and recordings show `replacement`. Both fill the component, so give it a size.
+`visible` and `replacement` can be any components. Both fill the `CaptureSwap`, so give it a size.
 
 ### Props
 
@@ -68,11 +93,17 @@ import { setWindowProtectionEnabled } from 'react-native-capture-swap';
 setWindowProtectionEnabled(true); // Android FLAG_SECURE; returns false on iOS
 ```
 
+## Platform support
+
+| Platform | Swap | How it works |
+| --- | --- | --- |
+| iOS | Yes | `visible` sits in the part of a password field that iOS leaves out of captures, with `replacement` behind it. |
+| Android 11 and later | Yes, with [colour limits](#designing-for-android) | `replacement` is blended with a secure layer to look like `visible`. Captures turn that layer black, leaving `replacement`. |
+| Android 10 and earlier | No | `visible` is shown in captures. |
+
 ## Designing for Android
 
-Android paints secure layers black in captures. The library draws a translucent cover above a secure layer so that the two blend into `visible` on screen, while captures keep only the cover: `replacement`.
-
-This means **a captured pixel can't be brighter than the pixel on screen**. What the user sees is always exact; the capture uses the closest colour possible.
+On Android, **a captured pixel can't be brighter than the pixel on screen**. What the user sees is always exact; the capture uses the closest colour possible.
 
 - **On light backgrounds**, use a black or grey replacement. Colours turn grey over white.
 - **On dark backgrounds**, give `visible` a lighter fill, such as a grey circle behind the icon. A white logo directly on a dark page can't be captured.
@@ -87,6 +118,23 @@ Both are rendered to images and redrawn when they change, so this suits icons an
 - **The Android swap hides nothing securely.** Traces of `visible` can remain in the capture, so don't use it for sensitive data.
 - Verify the actual captured images on physical devices for every OS version you support.
 
+## FAQ
+
+**Can I replace the ⋯ button with my logo in screenshots, like X and Threads?**
+Yes, that is what this library is for.
+
+**Does it block screenshots?**
+No. Screenshots work as usual, with one part of the screen swapped. To block captures of the whole window on Android, use `setWindowProtectionEnabled`.
+
+**Can I use it to hide private information?**
+No. It is made for branding, and traces of the original can remain in Android captures.
+
+**Why don't I see the swap in the iOS Simulator?**
+The Simulator doesn't apply it. Test on a real iPhone.
+
+**Does it work in Expo Go?**
+No. Use a development build.
+
 ## Contributing
 
 - [Development workflow](CONTRIBUTING.md#development-workflow)
@@ -96,3 +144,5 @@ Both are rendered to images and redrawn when they change, so this suits icons an
 ## License
 
 MIT
+
+Not affiliated with X or Threads.

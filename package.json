@@ -1,7 +1,7 @@
 {
   "name": "react-native-capture-swap",
   "version": "0.1.0",
-  "description": "Show one UI to the user and a different UI in screenshots and screen recordings (React Native, Fabric).",
+  "description": "Show your logo in screenshots, like X (Twitter) and Threads. Swap any React Native or Expo view for another in screenshots and screen recordings.",
   "main": "./lib/module/index.js",
   "types": "./lib/typescript/src/index.d.ts",
   "exports": {
@@ -44,10 +44,17 @@
     "android",
     "fabric",
     "turbomodule",
+    "expo",
     "screenshot",
+    "screenshot-logo",
+    "screenshot-branding",
+    "screenshot-watermark",
     "screen-recording",
-    "capture-protection",
-    "expo"
+    "screen-capture",
+    "watermark",
+    "branding",
+    "twitter",
+    "threads"
   ],
   "repository": {
     "type": "git",
