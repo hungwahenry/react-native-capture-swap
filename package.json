@@ -1,6 +1,6 @@
 {
   "name": "react-native-capture-swap",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Show your logo in screenshots, like X (Twitter) and Threads. Swap any React Native or Expo view for another in screenshots and screen recordings.",
   "main": "./lib/module/index.js",
   "types": "./lib/typescript/src/index.d.ts",
